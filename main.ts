@@ -53,6 +53,12 @@ function main(): void {
     printUsage();
     return;
   }
+  // Guard the gate at runtime: a future edit that pushes the call outside
+  // 1-240 characters must fail loudly here instead of shipping an entry
+  // the sealed scorer would mark invalid (Valid 0, no prize).
+  if (CALL.length < 1 || CALL.length > 240) {
+    throw new Error(`call is ${CALL.length} characters, outside the 1-240 gate`);
+  }
   const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
   mkdirSync(outDir, { recursive: true });
   writeFileSync(join(outDir, "entry.txt"), CALL, "utf8");
